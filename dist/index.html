@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Play Connect Four against the computer on a 3D board and share your score.">
+  <title>Drop Four — Connect Four in 3D</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 1 1 4.4 2.1c-1.2 1-1.7 1.4-1.7 2.9m0 2.6h.01"/></symbol>
+    <symbol id="view" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5m8 4.5v9"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 5v6h-6"/></symbol>
+    <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M6 11H4v9h16v-9h-2"/></symbol>
+    <symbol id="keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01m3.3 0h.01m3.3 0h.01m3.39 0h.01M8 14h8"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4m-11 6v4h14v-4"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./" aria-label="Drop Four home"><span class="brand-mark"><svg><use href="#logo"/></svg></span><span>DROP<span class="brand-accent">FOUR</span></span></a>
+      <button class="quiet help" id="help-button" type="button"><svg><use href="#help"/></svg> How to play</button>
+    </div>
+  </header>
+  <main class="shell">
+    <header class="intro">
+      <h1>Connect Four<span>.</span></h1>
+      <p>Drop a disc. Make four in a row.</p>
+    </header>
+    <div class="game-layout">
+      <section class="arena" aria-label="Connect Four board">
+        <div class="arena-top">
+          <div id="turn" class="turn" data-state="player" role="status"><span class="turn-dot"></span><span id="turn-label">Your turn</span></div>
+          <button class="view-button" id="view-button" type="button" aria-pressed="false"><svg><use href="#view"/></svg><span id="view-label">Front view</span></button>
+        </div>
+        <div class="scene" id="scene">
+          <canvas id="board" aria-hidden="true"></canvas>
+          <div class="flat-board" id="flat-board" hidden aria-hidden="true"></div>
+          <div class="columns" id="board-columns" aria-hidden="true"></div>
+        </div>
+        <div class="arena-bottom">
+          <div class="column-controls" id="column-controls" role="group" aria-label="Drop a disc into a column"></div>
+          <p class="keyboard-hint"><svg><use href="#keyboard"/></svg> Use keys 1–7 to drop a disc</p>
+        </div>
+      </section>
+      <aside class="sidebar" aria-label="Match controls">
+        <section class="panel scoreboard" aria-labelledby="score-title">
+          <div class="panel-heading">
+            <h2 id="score-title">Scoreboard</h2>
+            <span class="round-label" id="round-label">Round 01</span>
+          </div>
+          <div class="score-grid">
+            <div class="score-tile player-score">
+              <div class="score-name"><span class="score-disc"></span>You</div>
+              <strong id="player-score">0</strong>
+              <span class="score-unit" id="player-unit">wins</span>
+            </div>
+            <div class="score-tile computer-score">
+              <div class="score-name"><span class="score-disc"></span>Computer</div>
+              <strong id="computer-score">0</strong>
+              <span class="score-unit" id="computer-unit">wins</span>
+            </div>
+          </div>
+          <div class="draw-line"><span>Draws</span><strong id="draw-score">0</strong></div>
+        </section>
+        <section class="panel difficulty" aria-labelledby="difficulty-title">
+          <h2 id="difficulty-title">Difficulty</h2>
+          <fieldset class="options">
+            <legend class="sr-only">Computer difficulty</legend>
+            <label><input type="radio" name="difficulty" value="easy"><span>Easy</span></label>
+            <label><input type="radio" name="difficulty" value="medium" checked><span>Medium</span></label>
+            <label><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
+          </fieldset>
+          <p id="difficulty-note">The computer plans a few moves ahead.</p>
+        </section>
+        <div class="actions">
+          <button class="button primary" id="new-round" type="button"><svg><use href="#refresh"/></svg><span id="new-round-label">New round</span></button>
+          <button class="button secondary" id="share-button" type="button"><svg><use href="#share"/></svg> Share score</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-content">
+      <div class="dialog-heading"><h2 id="help-title">How to play</h2><button class="icon-button" type="button" data-close aria-label="Close instructions"><svg><use href="#close"/></svg></button></div>
+      <p>You play coral. The computer plays gold. You go first.</p>
+      <ol class="rules">
+        <li>Choose a column or press a number from <kbd>1</kbd> to <kbd>7</kbd>. Your disc falls into the lowest open space.</li>
+        <li>Connect four of your discs horizontally, vertically, or diagonally to win.</li>
+        <li>If the board fills up before either player connects four, the round is a draw.</li>
+      </ol>
+      <button class="button primary dialog-done" type="button" data-close>Back to the game</button>
+    </div>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <div class="dialog-content">
+      <div class="dialog-heading"><h2 id="share-title">Share score</h2><button class="icon-button" type="button" data-close aria-label="Close scorecard"><svg><use href="#close"/></svg></button></div>
+      <img class="scorecard" id="scorecard" alt="">
+      <div class="share-actions">
+        <a class="button primary" id="download-score" download="drop-four-score.png"><svg><use href="#download"/></svg> Save image</a>
+        <button class="button secondary" id="copy-score" type="button"><svg><use href="#copy"/></svg> Copy score</button>
+        <button class="button secondary" id="native-share" type="button" hidden><svg><use href="#share"/></svg> Share image</button>
+      </div>
+      <textarea id="score-text" readonly hidden aria-label="Score text to copy"></textarea>
+      <p id="share-status" role="status"></p>
+    </div>
+  </dialog>
+</body>
+</html>
