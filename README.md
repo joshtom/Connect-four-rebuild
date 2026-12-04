@@ -2,6 +2,8 @@
 
 Drop Four is a browser-based Connect Four game with a custom 3D board and a computer opponent. It rebuilds the [original Connect Four project](https://github.com/joshtom/connect-four-game).
 
+[Play Drop Four online](https://connect-four-rebuild-dist.vercel.app/)
+
 ## How to play
 
 - You play coral and move first. The computer plays gold.
@@ -21,6 +23,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The game uses HTML, CSS, JavaScript modules, and WebGL. It falls back to a 2D board when WebGL is unavailable.
 
-## Deploy to Vercel
+## Vercel deployment
 
-Import this GitHub repository into Vercel and use the repository root as the project root. The included [`vercel.json`](vercel.json) serves `dist/` as a static site without an install or build step.
+The live game is hosted on Vercel. The repository uses the root [`vercel.json`](vercel.json) to serve `dist/` as a static site without an install or build step.
